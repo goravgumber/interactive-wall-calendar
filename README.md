@@ -19,7 +19,7 @@ A premium, production-grade interactive wall calendar built with Next.js, TypeSc
 
 ## 🚀 Live Demo
 
-👉 **[View Live Demo](https://your-project.vercel.app)** _(deploy to Vercel to get your URL)_
+👉 **[View Live Demo](https://interactive-wall-calendar.vercel.app/)**
 
 ## 🛠️ Getting Started
 
