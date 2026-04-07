@@ -1,26 +1,626 @@
 @import "tailwindcss";
 
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-bg: #F5F0E8;
+  --color-frame: #FFFFFF;
+  --color-text: #1A1A2E;
+  --color-accent: #E8634A;
+  --color-accent-light: rgba(232, 99, 74, 0.15);
+  --color-accent-soft: rgba(232, 99, 74, 0.08);
+  --color-ghost: #9CA3AF;
+  --color-line: #E5DDD0;
+  --color-paper: #FAF8F4;
+  --color-shadow: rgba(0, 0, 0, 0.18);
+
+  --font-display: var(--font-cormorant), 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: var(--font-dm-sans), 'DM Sans', system-ui, -apple-system, sans-serif;
+
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+
+  --shadow-calendar: 0 8px 40px var(--color-shadow);
+  --shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Subtle paper texture on page background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(232, 99, 74, 0.03), transparent 70%),
+    radial-gradient(ellipse at 80% 20%, rgba(102, 126, 234, 0.03), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   RING BINDER
+   ============================================================ */
+.ring-binder {
+  position: relative;
+  width: 100%;
+  height: 28px;
+  background: linear-gradient(180deg, #e8e2d8 0%, #d4cec4 100%);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.ring-binder__rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 100%;
+  padding: 0 32px;
+}
+
+.ring-binder__ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 40%, #a0a0a0 60%, #d0d0d0 100%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ring-binder__ring-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d4cec4 0%, #bfb9af 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================================
+   HERO IMAGE
+   ============================================================ */
+.hero-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .hero-image {
+    aspect-ratio: 16 / 5;
+  }
+}
+
+.hero-image__bg {
+  position: absolute;
+  inset: 0;
+  transition: background var(--transition-slow);
+}
+
+.hero-image__shape {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.12;
+  background: rgba(255, 255, 255, 0.4);
+  animation: float 8s ease-in-out infinite;
+}
+
+.hero-image__shape--1 {
+  width: 200px;
+  height: 200px;
+  top: -40px;
+  right: -20px;
+  animation-delay: 0s;
+}
+
+.hero-image__shape--2 {
+  width: 120px;
+  height: 120px;
+  bottom: 10px;
+  left: 10%;
+  animation-delay: 2s;
+}
+
+.hero-image__shape--3 {
+  width: 80px;
+  height: 80px;
+  top: 30%;
+  right: 25%;
+  animation-delay: 4s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-12px) scale(1.05); }
+}
+
+.hero-image__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 30%,
+    rgba(26, 26, 46, 0.5) 100%
+  );
+}
+
+.hero-image__text {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24px 32px;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.hero-image__month {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 768px) {
+  .hero-image__month {
+    font-size: 3.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-image__month {
+    font-size: 4.5rem;
+  }
+}
+
+.hero-image__year {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin: 4px 0 0;
+}
+
+@media (min-width: 768px) {
+  .hero-image__year {
+    font-size: 1.1rem;
+  }
+}
+
+/* ============================================================
+   MONTH NAV
+   ============================================================ */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.month-nav__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.month-nav__btn:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.month-nav__btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.month-nav__btn:active {
+  transform: scale(0.92);
+}
+
+.month-nav__label {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+/* ============================================================
+   MONTH GRID
+   ============================================================ */
+.month-grid {
+  padding: 8px 16px 16px;
+}
+
+.month-grid__header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.month-grid__weekday {
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ghost);
+  padding: 8px 0;
+  user-select: none;
+}
+
+.month-grid__body {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+/* ============================================================
+   DAY CELL
+   ============================================================ */
+.day-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.day-cell:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+}
+
+.day-cell:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.day-cell:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.day-cell__number {
+  position: relative;
+  z-index: 1;
+}
+
+.day-cell__today-dot {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* Today */
+.day-cell--today {
+  color: var(--color-accent);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  border-radius: 50%;
+}
+
+/* Range Start */
+.day-cell--range-start {
+  background: var(--color-accent) !important;
+  color: #fff !important;
+  border-radius: 50%;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(232, 99, 74, 0.35);
+}
+
+/* Range End */
+.day-cell--range-end {
+  background: var(--color-accent) !important;
+  color: #fff !important;
+  border-radius: 50%;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(232, 99, 74, 0.35);
+}
+
+/* In Range */
+.day-cell--in-range {
+  background: var(--color-accent-light);
+  border-radius: 4px;
+}
+
+.day-cell--in-range:hover {
+  background: rgba(232, 99, 74, 0.22);
+}
+
+/* Ghost */
+.day-cell--ghost {
+  color: var(--color-ghost);
+  opacity: 0.3;
+  cursor: default;
+}
+
+.day-cell--ghost:hover {
+  background: transparent;
+}
+
+/* ============================================================
+   NOTES PANEL
+   ============================================================ */
+.notes-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 120px;
+}
+
+.notes-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px 8px;
+}
+
+.notes-panel__title {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ghost);
+}
+
+.notes-panel__saved {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: #22c55e;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.notes-panel__saved--visible {
+  opacity: 1;
+}
+
+.notes-panel__paper {
+  flex: 1;
+  margin: 0 16px;
+  padding: 0;
+  background-color: var(--color-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    var(--color-line) 27px,
+    var(--color-line) 28px
+  );
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-line);
+}
+
+.notes-panel__textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  padding: 6px 16px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 28px;
+  color: var(--color-text);
+  resize: vertical;
+  outline: none;
+}
+
+.notes-panel__textarea::placeholder {
+  color: var(--color-ghost);
+  font-style: italic;
+}
+
+.notes-panel__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 20px 12px;
+}
+
+.notes-panel__count {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  color: var(--color-ghost);
+}
+
+/* ============================================================
+   CALENDAR SHELL
+   ============================================================ */
+.calendar-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 32px auto;
+  background: var(--color-frame);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-calendar);
+  overflow: hidden;
+}
+
+@media (max-width: 639px) {
+  .calendar-shell {
+    margin: 16px 12px;
+    border-radius: var(--radius-md);
+  }
+}
+
+.calendar-shell__body {
+  display: flex;
+  flex-direction: column-reverse;
+  transition: opacity var(--transition-normal), transform var(--transition-normal);
+}
+
+@media (min-width: 768px) {
+  .calendar-shell__body {
+    flex-direction: row;
+  }
+}
+
+.calendar-shell__body--transitioning {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.calendar-shell__notes {
+  flex-shrink: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+@media (min-width: 768px) {
+  .calendar-shell__notes {
+    width: 35%;
+    border-top: none;
+    border-right: 1px solid var(--color-line);
+  }
+}
+
+.calendar-shell__grid {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Desktop: min-height for notes */
+@media (min-width: 768px) {
+  .notes-panel {
+    min-height: 200px;
+  }
+
+  .notes-panel__textarea {
+    min-height: 200px;
+  }
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes pageFlip {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  60% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   PRINT STYLES
+   ============================================================ */
+@media print {
+  body {
+    background: #fff !important;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  .ring-binder,
+  .month-nav__btn,
+  .notes-panel__saved,
+  .notes-panel__footer {
+    display: none !important;
+  }
+
+  .calendar-shell {
+    box-shadow: none;
+    margin: 0;
+    max-width: 100%;
+  }
+
+  .hero-image {
+    aspect-ratio: 16 / 3;
+  }
+
+  .day-cell {
+    border: 1px solid #eee;
+  }
 }
